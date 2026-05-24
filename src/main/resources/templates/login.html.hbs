@@ -1,0 +1,60 @@
+{{#partial "contenido"}}
+    <!-- Login Section -->
+    <div class="login-section">
+        <div class="container-fluid">
+            <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+                <div class="col-lg-5 col-md-6">
+                    <div class="login-card">
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold text-white mb-3">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                            </h2>
+                            <p class="text-white-75">Accede a tu cuenta de MetaMapa</p>
+                        </div>
+
+                        <form method="POST" action="/login">
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="bi bi-person me-2"></i>Nombre de Usuario
+                                </label>
+                                <input name="nombre" class="form-control form-control-lg" placeholder="Ingresa tu nombre de usuario" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-white">
+                                    <i class="bi bi-lock me-2"></i>Contraseña
+                                </label>
+                                <input name="password" type="password" class="form-control form-control-lg" placeholder="Ingresa tu contraseña" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-light btn-lg w-100 shadow-sm mb-3">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                            </button>
+                        </form>
+
+                        {{#if error}}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>{{error}}
+                            </div>
+                        {{/if}}
+
+                        <div class="text-center mt-4">
+                            <p class="text-white-75 mb-2">¿No tienes una cuenta?</p>
+                            <a href="/register" class="btn btn-outline-light">
+                                <i class="bi bi-person-plus me-2"></i>Registrarse
+                            </a>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a href="/" class="text-white-75 text-decoration-none">
+                                <i class="bi bi-arrow-left me-1"></i>Volver al inicio
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{{/partial}}
+
+{{>templates/layout.html}}

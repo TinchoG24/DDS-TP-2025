@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MetaMapa Demo</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            crossorigin="anonymous">
+    <link rel="stylesheet" href="/assets/main.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.7/dist/htmx.min.js" integrity="sha384-ZBXiYtYQ6hJ2Y0ZNoYuI+Nq5MqWBr+chMrS/RkXpNzQCApHEhOt2aY8EJgqwHLkJ" crossorigin="anonymous"></script>
+    {{#block "contenido-header"}}{{/block}}
+</head>
+    <body class="bg-light d-flex flex-column min-vh-100">
+        <nav class="navbar navbar-expand-lg bg-dark border-bottom border-body fixed-top" data-bs-theme="dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">MetaMapa</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNavDropdown">
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="/">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Hechos
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/hechos/nuevo">Crear Hecho</a></li>
+                            <li><a class="dropdown-item" href="/hechos">Visualizar</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                          Colecciones
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/colecciones">Ver todas</a></li>
+                            {{#if usuario_admin}}
+                            <li><a class="dropdown-item" href="/colecciones/nueva">Crear</a></li>
+                            {{/if}}
+                        </ul>
+                    </li>
+                    {{#if usuario_admin}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Fuentes
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/fuentes/nueva">Crear Fuente</a></li>
+                            <li><a class="dropdown-item" href="/fuentes">Configurar Fuente</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/solicitudes">Gestionar Solicitudes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/estadisticas">Estadísticas</a>
+                    </li>
+                    {{/if}}
+                </ul>
+
+                    <div class="ms-auto d-flex gap-2 align-items-center">
+                        {{#if user_id}}
+                            <div class="dropdown">
+                                <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle me-1"></i>Hola, {{usuario_nombre}}
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="/usuarios/{{user_id}}/hechos">
+                                        <i class="bi bi-journal-text me-2"></i>Mis Hechos
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form hx-delete="/login" hx-redirect="/" class="d-inline">
+                                            <button class="dropdown-item text-danger" type="submit">
+                                                <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        {{else}}
+                            <a href="/login" class="btn btn-outline-light btn-sm me-2">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
+                            </a>
+                            <a href="/register" class="btn btn-light btn-sm">
+                                <i class="bi bi-person-plus me-1"></i>Registrarse
+                            </a>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <main class="container flex-grow-1">
+            {{#block "contenido"}}{{/block}}
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer mt-auto">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-5 col-md-12 mb-4">
+                        <h5>MetaMapa</h5>
+                        <p>Plataforma inteligente para la gestión y organización de información. Facilitamos el acceso y la administración de datos de manera eficiente y segura.</p>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <h5>Enlaces Útiles</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="/hechos">Explorar Hechos</a></li>
+                            <li><a href="/colecciones">Ver Colecciones</a></li>
+                            <li><a href="/fuentes">Fuentes de Datos</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <h5>Cuenta</h5>
+                        <ul class="list-unstyled">
+                            <li><a href="/login">Iniciar Sesión</a></li>
+                            <li><a href="/register">Registrarse</a></li>
+                            <li><a href="/usuarios/{{user_id}}/hechos">Mis Hechos</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <p>&copy; 2025 MetaMapa. Todos los derechos reservados. | <a href="/privacy">Política de Privacidad</a> | <a href="/terms">Términos de Uso</a></p>
+                </div>
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        {{#block "scripts-body"}}{{/block}}
+    </body>
+</html>

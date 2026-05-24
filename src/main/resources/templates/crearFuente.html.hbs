@@ -1,0 +1,374 @@
+{{#partial "contenido"}}
+    <!-- Header Section - consistente con otras páginas -->
+    <div class="hechos-header" style="padding-top: 5rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-1">
+                            <i class="bi bi-database-fill-add me-2"></i>Crear Nueva Fuente
+                        </h1>
+                        <p class="text-white-75 mb-2" style="font-size: 0.9rem;">
+                            Configure una nueva fuente de datos para el sistema
+                        </p>
+                        <div class="header-actions">
+                            <a href="/fuentes" class="btn btn-light btn-sm shadow-sm">
+                                <i class="bi bi-arrow-left me-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container pb-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <form method="POST" action="/fuentes" enctype="multipart/form-data" class="needs-validation" novalidate>
+
+                            <!-- Información Básica -->
+                            <div class="form-section mb-4">
+                                <h6 class="section-title">
+                                    <i class="bi bi-info-circle-fill me-2"></i>Información Básica
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="titulo_fuente" class="form-label">
+                                            <i class="bi bi-pencil me-1"></i>Título de la Fuente
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-modern" id="titulo_fuente"
+                                               placeholder="Ingrese un título descriptivo para la fuente" name="titulo_fuente" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese un título.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 mb-3">
+                                        <label for="tipoFuente" class="form-label">
+                                            <i class="bi bi-collection me-1"></i>Tipo de Fuente
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="tipoFuente" class="form-select form-control-modern" name="tipoFuente" required>
+                                            <option selected disabled value="">-- Seleccione el tipo de fuente --</option>
+                                            <option value="ESTATICA">📄 Estática (desde archivo CSV)</option>
+                                            <option value="DINAMICA">🔄 Dinámica (gestión manual)</option>
+                                            <option value="PROXY">🔗 Proxy (desde otro MetaMapa)</option>
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            <i class="bi bi-info-circle me-1"></i>Seleccione el tipo según la fuente de los datos
+                                        </small>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor seleccione un tipo de fuente.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Configuración Fuente Estática -->
+                            <div class="form-section mb-4 d-none" id="staticaSection">
+                                <h6 class="section-title">
+                                    <i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>Configuración - Fuente Estática
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="tipoFuenteEstatica" class="form-label">
+                                            <i class="bi bi-tags me-1"></i>Categoría de la Fuente
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select form-control-modern" id="tipoFuenteEstatica" name="tipoEstatica">
+                                            <option selected value="">-- Seleccione la categoría --</option>
+                                            <option value="INCENDIOS">🔥 Incendios</option>
+                                            <option value="VIALES">🚗 Accidentes Viales</option>
+                                            <option value="DESASTRES-NATURALES">🌪️ Desastres Naturales</option>
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            <i class="bi bi-info-circle me-1"></i>Categoría de los hechos contenidos en el archivo
+                                        </small>
+                                    </div>
+
+                                    <div class="col-12 mb-3" id="fileContainer">
+                                        <label for="formFile" class="form-label">
+                                            <i class="bi bi-file-earmark-arrow-up me-1"></i>Archivo CSV
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="file-upload-wrapper">
+                                            <input class="form-control form-control-modern" type="file" id="formFile"
+                                                   name="file" accept=".csv">
+                                            <small class="form-text text-muted">
+                                                <i class="bi bi-info-circle me-1"></i>Seleccione un archivo CSV con los datos de hechos
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Configuración Fuente Proxy -->
+                            <div class="form-section mb-4 d-none" id="proxySection">
+                                <h6 class="section-title">
+                                    <i class="bi bi-link-45deg me-2"></i>Configuración - Fuente Proxy
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="urlProxy" class="form-label">
+                                            <i class="bi bi-globe me-1"></i>URL del MetaMapa Externo
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light">
+                                                <i class="bi bi-link me-1"></i>https://
+                                            </span>
+                                            <input type="text" class="form-control form-control-modern" id="urlProxy"
+                                                   placeholder="metamapa.ejemplo.com/api" name="urlProxy"
+                                                   style="border-left: none;">
+                                        </div>
+                                        <small class="form-text text-muted">
+                                            <i class="bi bi-info-circle me-1"></i>URL completa de la API del MetaMapa externo (sin incluir https://)
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Información Fuente Dinámica -->
+                            <div class="form-section mb-4 d-none" id="dinamicaSection">
+                                <h6 class="section-title">
+                                    <i class="bi bi-arrow-repeat me-2"></i>Fuente Dinámica
+                                </h6>
+
+                                <div class="alert alert-info d-flex align-items-center" role="alert">
+                                    <i class="bi bi-info-circle-fill me-3" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <strong>Fuente de gestión manual</strong><br>
+                                        Esta fuente permitirá la carga manual de hechos por parte de usuarios del sistema.
+                                        No requiere configuración adicional.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botones -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="/fuentes" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                                </a>
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Crear Fuente
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+
+        /* Secciones del formulario */
+        .form-section {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            color: #495057;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        /* Estilos modernos para inputs */
+        .form-control-modern {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .form-control-modern:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+            background-color: #fff;
+        }
+
+        .form-control-modern::placeholder {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        /* Labels mejorados */
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-label i {
+            color: #667eea;
+        }
+
+        /* Input group styling */
+        .input-group-text {
+            border: 2px solid #e9ecef;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .input-group .form-control-modern {
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Botones */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            border: 2px solid #6c757d;
+            background: transparent;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #6c757d;
+            color: white;
+            border-color: #6c757d;
+        }
+
+        /* File upload styling */
+        .file-upload-wrapper {
+            position: relative;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            cursor: pointer;
+        }
+
+        /* Validation feedback */
+        .invalid-feedback {
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .was-validated .form-control:invalid {
+            border-color: #dc3545;
+        }
+
+        .was-validated .form-control:valid {
+            border-color: #28a745;
+        }
+
+        /* Text helpers */
+        .form-text {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        /* Card styling */
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Alert styling */
+        .alert-info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 2px solid #64b5f6;
+            border-radius: 8px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 1rem;
+            }
+
+            .hechos-header {
+                padding: 0.5rem 0;
+            }
+        }
+    </style>
+
+{{/partial}}
+
+{{#partial "scripts-body"}}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const select = document.getElementById("tipoFuente");
+        const staticaSection = document.getElementById("staticaSection");
+        const proxySection = document.getElementById("proxySection");
+        const dinamicaSection = document.getElementById("dinamicaSection");
+
+        select.addEventListener("change", () => {
+            const value = select.value;
+
+            // Ocultar todas las secciones primero
+            staticaSection.classList.add("d-none");
+            proxySection.classList.add("d-none");
+            dinamicaSection.classList.add("d-none");
+
+            // Mostrar según la opción elegida
+            if (value === "ESTATICA") {
+                staticaSection.classList.remove("d-none");
+            } else if (value === "PROXY") {
+                proxySection.classList.remove("d-none");
+            } else if (value === "DINAMICA") {
+                dinamicaSection.classList.remove("d-none");
+            }
+        });
+    });
+
+    // Validación del formulario
+    (() => {
+        'use strict'
+
+        const forms = document.querySelectorAll('.needs-validation')
+
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+{{/partial}}
+
+{{> templates/layout.html}}

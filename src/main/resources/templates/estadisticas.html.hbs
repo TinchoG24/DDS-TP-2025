@@ -1,0 +1,875 @@
+{{#partial "contenido-header"}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+    .stats-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1.5rem 0;
+        padding-top: 5rem;
+        margin-bottom: 0;
+        margin-left: calc(50% - 50vw);
+        margin-right: calc(50% - 50vw);
+        width: 100vw;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card:hover {
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+    }
+
+    .stat-card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1.25rem 1.5rem;
+        color: white;
+    }
+
+    .stat-card-header h5 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .stat-card-header small {
+        opacity: 0.9;
+        font-size: 0.85rem;
+    }
+
+    .stat-card-body {
+        padding: 1.5rem;
+    }
+
+    .filter-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+    }
+
+    .btn-export {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-export:hover {
+        background: rgba(255,255,255,0.9);
+        transform: translateY(-1px);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        color: #667eea;
+    }
+
+    .stat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        color: #667eea;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .table-modern {
+        margin: 0;
+    }
+
+    .table-modern thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .table-modern thead th {
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        padding: 0.75rem;
+        border: none;
+    }
+
+    .table-modern tbody td {
+        padding: 0.75rem;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .table-modern tbody tr {
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.2s ease;
+    }
+
+    .table-modern tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .alert-dev {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 1rem 1.5rem;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 0.2);
+    }
+
+    .alert-info-modern {
+        background: linear-gradient(135deg, #e7f3ff 0%, #cfe9ff 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.1);
+    }
+
+    .empty-data {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+    }
+
+    .empty-data i {
+        font-size: 3rem;
+        color: #e9ecef;
+        margin-bottom: 1rem;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin-bottom: 1rem;
+    }
+</style>
+{{/partial}}
+
+{{#partial "contenido"}}
+    <!-- Header Section -->
+    <div class="hechos-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-2">
+                            <i class="bi bi-bar-chart-fill me-2"></i>Estadísticas del Sistema
+                        </h1>
+                        <p class="text-white-75 mb-3" style="font-size: 0.95rem;">
+                            Visualización y análisis de datos acumulativos
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container my-4">
+{{!--         <!-- Botón para generar estadísticas de prueba (solo admin) --> --}}
+{{!--         {{#if usuario_admin}} --}}
+{{!--         <div class="alert-dev d-flex justify-content-between align-items-center mb-4"> --}}
+{{!--             <div> --}}
+{{!--                 <i class="bi bi-tools me-2"></i> --}}
+{{!--                 <strong>Modo Desarrollo:</strong> Genera estadísticas de prueba desde los datos actuales. --}}
+{{!--             </div> --}}
+{{!--             <form action="/estadisticas/generar-prueba" method="POST" style="margin: 0;"> --}}
+{{!--                 <button type="submit" class="btn btn-warning btn-sm"> --}}
+{{!--                     <i class="bi bi-play-circle me-1"></i> Generar Estadísticas --}}
+{{!--                 </button> --}}
+{{!--             </form> --}}
+{{!--         </div> --}}
+{{!--         {{/if}} --}}
+
+        <!-- Estadística 1: Hechos por Categoría -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>
+                            <i class="bi bi-tags-fill me-2"></i>Hechos por Categoría
+                        </h5>
+                        {{#if hechosCategoria}}
+                        <small>
+                            <i class="bi bi-calendar-check me-1"></i>Última actualización: {{hechosCategoria.[0].fechaRegistro}}
+                        </small>
+                        {{/if}}
+                    </div>
+                    <a href="/estadisticas/export/hechos-categoria" class="btn-export">
+                        <i class="bi bi-download me-1"></i>Exportar CSV
+                    </a>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                {{#if hechosCategoria}}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="chart-container">
+                            <canvas id="chartHechosCategoria"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Categoría</th>
+                                        <th class="text-end">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each hechosCategoria}}
+                                    <tr>
+                                        <td><span class="stat-badge">{{this.categoria}}</span></td>
+                                        <td class="text-end"><strong>{{this.cantidad}}</strong></td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-data">
+                    <i class="bi bi-inbox"></i>
+                    <p class="mb-0">No hay datos disponibles aún</p>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Estadística 2: Provincia con Más Hechos -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>
+                            <i class="bi bi-geo-alt-fill me-2"></i>Provincia con Más Hechos por Categoría
+                        </h5>
+                        {{#if hechosProvincia}}
+                        <small>
+                            <i class="bi bi-calendar-check me-1"></i>Última actualización: {{hechosProvincia.[0].fechaRegistro}}
+                        </small>
+                        {{/if}}
+                    </div>
+                    <a href="/estadisticas/export/hechos-provincia" class="btn-export">
+                        <i class="bi bi-download me-1"></i>Exportar CSV
+                    </a>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                {{#if hechosProvincia}}
+                <div class="mb-3">
+                    <label for="filterCategoriaProvincia" class="form-label fw-bold">
+                        <i class="bi bi-funnel me-1"></i>Filtrar por categoría:
+                    </label>
+                    <select id="filterCategoriaProvincia" class="form-select filter-select" style="max-width: 300px;">
+                        <option value="todas">Todas las categorías</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="chart-container">
+                            <canvas id="chartHechosProvincia"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table class="table table-modern" id="tableHechosProvincia">
+                                <thead>
+                                    <tr>
+                                        <th>Provincia</th>
+                                        <th>Categoría</th>
+                                        <th class="text-end">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each hechosProvincia}}
+                                    <tr data-categoria="{{this.categoria}}">
+                                        <td><strong>{{this.provincia}}</strong></td>
+                                        <td>
+                                            {{#if this.categoria}}
+                                            <span class="stat-badge">{{this.categoria}}</span>
+                                            {{else}}
+                                            <span class="text-muted">-</span>
+                                            {{/if}}
+                                        </td>
+                                        <td class="text-end"><strong>{{this.cantidad}}</strong></td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-data">
+                    <i class="bi bi-inbox"></i>
+                    <p class="mb-0">No hay datos disponibles aún</p>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Estadística 3: Hora con Más Hechos -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>
+                            <i class="bi bi-clock-fill me-2"></i>Hora con Más Hechos por Categoría
+                        </h5>
+                        {{#if horasCategoria}}
+                        <small>
+                            <i class="bi bi-calendar-check me-1"></i>Última actualización: {{horasCategoria.[0].fechaRegistro}}
+                        </small>
+                        {{/if}}
+                    </div>
+                    <a href="/estadisticas/export/horas-categoria" class="btn-export">
+                        <i class="bi bi-download me-1"></i>Exportar CSV
+                    </a>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                {{#if horasCategoria}}
+                <div class="mb-3">
+                    <label for="filterCategoriaHora" class="form-label fw-bold">
+                        <i class="bi bi-funnel me-1"></i>Filtrar por categoría:
+                    </label>
+                    <select id="filterCategoriaHora" class="form-select filter-select" style="max-width: 300px;">
+                        <option value="todas">Todas las categorías</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="chart-container">
+                            <canvas id="chartHorasCategoria"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table class="table table-modern" id="tableHorasCategoria">
+                                <thead>
+                                    <tr>
+                                        <th>Hora</th>
+                                        <th>Categoría</th>
+                                        <th class="text-end">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each horasCategoria}}
+                                    <tr data-categoria="{{this.categoria}}">
+                                        <td><strong>{{this.hora}}:00 hs</strong></td>
+                                        <td>
+                                            {{#if this.categoria}}
+                                            <span class="stat-badge">{{this.categoria}}</span>
+                                            {{else}}
+                                            <span class="text-muted">-</span>
+                                            {{/if}}
+                                        </td>
+                                        <td class="text-end"><strong>{{this.cantidad}}</strong></td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-data">
+                    <i class="bi bi-inbox"></i>
+                    <p class="mb-0">No hay datos disponibles aún</p>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Estadística 4: Solicitudes Spam -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Solicitudes de Spam
+                        </h5>
+                        {{#if solicitudesSpam}}
+                        <small>
+                            <i class="bi bi-calendar-check me-1"></i>Última actualización: {{solicitudesSpam.[0].fechaRegistro}}
+                        </small>
+                        {{/if}}
+                    </div>
+                    <a href="/estadisticas/export/solicitudes-spam" class="btn-export">
+                        <i class="bi bi-download me-1"></i>Exportar CSV
+                    </a>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                {{#if solicitudesSpam}}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="chart-container">
+                            <canvas id="chartSolicitudesSpam"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th class="text-end">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each solicitudesSpam}}
+                                    <tr>
+                                        <td>{{this.fechaRegistro}}</td>
+                                        <td class="text-end"><strong class="text-danger">{{this.cantidad}}</strong></td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-data">
+                    <i class="bi bi-inbox"></i>
+                    <p class="mb-0">No hay datos disponibles aún</p>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Estadística 5: Provincias por Colección -->
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5>
+                            <i class="bi bi-collection-fill me-2"></i>Provincias por Colección
+                        </h5>
+                        {{#if coleccionesProvincia}}
+                        <small>
+                            <i class="bi bi-calendar-check me-1"></i>Última actualización: {{coleccionesProvincia.[0].fechaRegistro}}
+                        </small>
+                        {{/if}}
+                    </div>
+                    <a href="/estadisticas/export/colecciones-provincia" class="btn-export">
+                        <i class="bi bi-download me-1"></i>Exportar CSV
+                    </a>
+                </div>
+            </div>
+            <div class="stat-card-body">
+                {{#if coleccionesProvincia}}
+                <div class="mb-3">
+                    <label for="filterColeccion" class="form-label fw-bold">
+                        <i class="bi bi-funnel me-1"></i>Filtrar por colección:
+                    </label>
+                    <select id="filterColeccion" class="form-select filter-select" style="max-width: 300px;">
+                        <option value="todas">Todas las colecciones</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="chart-container">
+                            <canvas id="chartColeccionesProvincia"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="table-responsive">
+                            <table class="table table-modern" id="tableColeccionesProvincia">
+                                <thead>
+                                    <tr>
+                                        <th>Colección</th>
+                                        <th>Provincia</th>
+                                        <th class="text-end">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each coleccionesProvincia}}
+                                    <tr data-coleccion="{{this.coleccionNombre}}">
+                                        <td><span class="stat-badge">{{this.coleccionNombre}}</span></td>
+                                        <td><strong>{{this.provincia}}</strong></td>
+                                        <td class="text-end"><strong>{{this.cantidad}}</strong></td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-data">
+                    <i class="bi bi-inbox"></i>
+                    <p class="mb-0">No hay datos disponibles aún</p>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="alert-info-modern">
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-info-circle-fill me-2"></i>Información sobre las Estadísticas
+            </h6>
+            <p class="mb-0" style="font-size: 0.9rem; line-height: 1.6;">
+                Las estadísticas se generan automáticamente en horarios de baja carga y son acumulativas.
+                Puedes exportar cada conjunto de datos a formato CSV haciendo clic en el botón "Exportar CSV" de cada sección.
+                La fecha de "Última actualización" indica cuándo se generó el último cálculo de estadísticas.
+            </p>
+        </div>
+    </div>
+
+<script>
+// Configuración de colores usando el gradiente de la aplicación
+const chartColors = {
+    primary: 'rgba(102, 126, 234, 0.8)',
+    primaryLight: 'rgba(102, 126, 234, 0.2)',
+    secondary: 'rgba(118, 75, 162, 0.8)',
+    blue: 'rgba(13, 110, 253, 0.8)',
+    red: 'rgba(220, 53, 69, 0.8)',
+    yellow: 'rgba(255, 193, 7, 0.8)',
+    green: 'rgba(25, 135, 84, 0.8)',
+    orange: 'rgba(253, 126, 20, 0.8)',
+    teal: 'rgba(32, 201, 151, 0.8)'
+};
+
+const colorPalette = [
+    chartColors.primary,
+    chartColors.secondary,
+    chartColors.blue,
+    chartColors.green,
+    chartColors.orange,
+    chartColors.teal,
+    chartColors.yellow
+];
+
+// Configuración global de Chart.js
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+// ========== DATOS GLOBALES ==========
+{{#if hechosProvincia}}
+const datosHechosProvincia = [
+    {{#each hechosProvincia}}
+    { provincia: '{{this.provincia}}', categoria: '{{this.categoria}}', cantidad: {{this.cantidad}} }{{#unless @last}},{{/unless}}
+    {{/each}}
+];
+{{/if}}
+
+{{#if horasCategoria}}
+const datosHorasCategoria = [
+    {{#each horasCategoria}}
+    { hora: {{this.hora}}, categoria: '{{this.categoria}}', cantidad: {{this.cantidad}} }{{#unless @last}},{{/unless}}
+    {{/each}}
+];
+{{/if}}
+
+{{#if coleccionesProvincia}}
+const datosColeccionesProvincia = [
+    {{#each coleccionesProvincia}}
+    { coleccion: '{{this.coleccionNombre}}', provincia: '{{this.provincia}}', cantidad: {{this.cantidad}} }{{#unless @last}},{{/unless}}
+    {{/each}}
+];
+{{/if}}
+
+// Gráfico 1: Hechos por Categoría
+{{#if hechosCategoria}}
+const ctxHechosCategoria = document.getElementById('chartHechosCategoria');
+if (ctxHechosCategoria) {
+    new Chart(ctxHechosCategoria, {
+        type: 'bar',
+        data: {
+            labels: [{{#each hechosCategoria}}'{{this.categoria}}'{{#unless @last}},{{/unless}}{{/each}}],
+            datasets: [{
+                label: 'Cantidad de Hechos',
+                data: [{{#each hechosCategoria}}{{this.cantidad}}{{#unless @last}},{{/unless}}{{/each}}],
+                backgroundColor: chartColors.primary,
+                borderColor: chartColors.primary,
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Distribución de Hechos por Categoría', font: { size: 14, weight: 'bold' } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+}
+{{/if}}
+
+// Gráfico 2: Hechos por Provincia (con filtro)
+{{#if hechosProvincia}}
+let chartHechosProvincia = null;
+
+function obtenerCategoriasUnicas(datos) {
+    const categorias = new Set();
+    datos.forEach(d => { if (d.categoria) categorias.add(d.categoria); });
+    return Array.from(categorias).sort();
+}
+
+function poblarSelectCategorias(selectId, categorias) {
+    const select = document.getElementById(selectId);
+    categorias.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        select.appendChild(option);
+    });
+}
+
+function filtrarDatosProvincia(categoria) {
+    return categoria === 'todas' ? datosHechosProvincia : datosHechosProvincia.filter(d => d.categoria === categoria);
+}
+
+function actualizarGraficoProvincias(categoria) {
+    const datosFiltrados = filtrarDatosProvincia(categoria);
+    const labels = datosFiltrados.map(d => d.provincia);
+    const valores = datosFiltrados.map(d => d.cantidad);
+
+    if (chartHechosProvincia) chartHechosProvincia.destroy();
+
+    const ctx = document.getElementById('chartHechosProvincia');
+    if (ctx) {
+        chartHechosProvincia = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Hechos',
+                    data: valores,
+                    backgroundColor: colorPalette,
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 15, font: { size: 11 } } },
+                    title: {
+                        display: true,
+                        text: categoria === 'todas' ? 'Distribución por Provincia (Todas)' : `Distribución - ${categoria}`,
+                        font: { size: 14, weight: 'bold' }
+                    }
+                }
+            }
+        });
+    }
+
+    const tabla = document.getElementById('tableHechosProvincia');
+    const filas = tabla.querySelectorAll('tbody tr');
+    filas.forEach(fila => {
+        const categoriaFila = fila.getAttribute('data-categoria');
+        fila.style.display = (categoria === 'todas' || categoriaFila === categoria) ? '' : 'none';
+    });
+}
+
+const categoriasProvincias = obtenerCategoriasUnicas(datosHechosProvincia);
+poblarSelectCategorias('filterCategoriaProvincia', categoriasProvincias);
+document.getElementById('filterCategoriaProvincia').addEventListener('change', (e) => {
+    actualizarGraficoProvincias(e.target.value);
+});
+actualizarGraficoProvincias('todas');
+{{/if}}
+
+// Gráfico 3: Horas con más hechos (con filtro)
+{{#if horasCategoria}}
+let chartHorasCategoria = null;
+
+function filtrarDatosHora(categoria) {
+    return categoria === 'todas' ? datosHorasCategoria : datosHorasCategoria.filter(d => d.categoria === categoria);
+}
+
+function actualizarGraficoHoras(categoria) {
+    const datosFiltrados = filtrarDatosHora(categoria);
+    const labels = datosFiltrados.map(d => `${d.hora}:00`);
+    const valores = datosFiltrados.map(d => d.cantidad);
+
+    if (chartHorasCategoria) chartHorasCategoria.destroy();
+
+    const ctx = document.getElementById('chartHorasCategoria');
+    if (ctx) {
+        chartHorasCategoria = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Cantidad de Hechos',
+                    data: valores,
+                    backgroundColor: chartColors.primaryLight,
+                    borderColor: chartColors.primary,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: chartColors.primary
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    title: {
+                        display: true,
+                        text: categoria === 'todas' ? 'Hechos por Hora (Todas)' : `Hechos por Hora - ${categoria}`,
+                        font: { size: 14, weight: 'bold' }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    }
+
+    const tabla = document.getElementById('tableHorasCategoria');
+    const filas = tabla.querySelectorAll('tbody tr');
+    filas.forEach(fila => {
+        const categoriaFila = fila.getAttribute('data-categoria');
+        fila.style.display = (categoria === 'todas' || categoriaFila === categoria) ? '' : 'none';
+    });
+}
+
+const categoriasHoras = obtenerCategoriasUnicas(datosHorasCategoria);
+poblarSelectCategorias('filterCategoriaHora', categoriasHoras);
+document.getElementById('filterCategoriaHora').addEventListener('change', (e) => {
+    actualizarGraficoHoras(e.target.value);
+});
+actualizarGraficoHoras('todas');
+{{/if}}
+
+// Gráfico 4: Solicitudes Spam
+{{#if solicitudesSpam}}
+const ctxSolicitudesSpam = document.getElementById('chartSolicitudesSpam');
+if (ctxSolicitudesSpam) {
+    new Chart(ctxSolicitudesSpam, {
+        type: 'line',
+        data: {
+            labels: [{{#each solicitudesSpam}}'{{this.fechaRegistro}}'{{#unless @last}},{{/unless}}{{/each}}],
+            datasets: [{
+                label: 'Solicitudes Spam',
+                data: [{{#each solicitudesSpam}}{{this.cantidad}}{{#unless @last}},{{/unless}}{{/each}}],
+                backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                borderColor: chartColors.red,
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: chartColors.red
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Evolución de Solicitudes Spam', font: { size: 14, weight: 'bold' } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+}
+{{/if}}
+
+// Gráfico 5: Colecciones por Provincia (con filtro)
+{{#if coleccionesProvincia}}
+let chartColeccionesProvincia = null;
+
+function obtenerColeccionesUnicas(datos) {
+    const colecciones = new Set();
+    datos.forEach(d => { if (d.coleccion) colecciones.add(d.coleccion); });
+    return Array.from(colecciones).sort();
+}
+
+function poblarSelectColecciones(selectId, colecciones) {
+    const select = document.getElementById(selectId);
+    colecciones.forEach(col => {
+        const option = document.createElement('option');
+        option.value = col;
+        option.textContent = col;
+        select.appendChild(option);
+    });
+}
+
+function filtrarDatosColeccion(coleccion) {
+    return coleccion === 'todas' ? datosColeccionesProvincia : datosColeccionesProvincia.filter(d => d.coleccion === coleccion);
+}
+
+function actualizarGraficoColecciones(coleccion) {
+    const datosFiltrados = filtrarDatosColeccion(coleccion);
+    const labels = datosFiltrados.map(d => d.provincia);
+    const valores = datosFiltrados.map(d => d.cantidad);
+
+    if (chartColeccionesProvincia) chartColeccionesProvincia.destroy();
+
+    const ctx = document.getElementById('chartColeccionesProvincia');
+    if (ctx) {
+        chartColeccionesProvincia = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Hechos por Provincia',
+                    data: valores,
+                    backgroundColor: colorPalette,
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 15, font: { size: 11 } } },
+                    title: {
+                        display: true,
+                        text: coleccion === 'todas' ? 'Provincias - Todas las Colecciones' : `Provincias - ${coleccion}`,
+                        font: { size: 14, weight: 'bold' }
+                    }
+                }
+            }
+        });
+    }
+
+    const tabla = document.getElementById('tableColeccionesProvincia');
+    const filas = tabla.querySelectorAll('tbody tr');
+    filas.forEach(fila => {
+        const coleccionFila = fila.getAttribute('data-coleccion');
+        fila.style.display = (coleccion === 'todas' || coleccionFila === coleccion) ? '' : 'none';
+    });
+}
+
+const colecciones = obtenerColeccionesUnicas(datosColeccionesProvincia);
+poblarSelectColecciones('filterColeccion', colecciones);
+document.getElementById('filterColeccion').addEventListener('change', (e) => {
+    actualizarGraficoColecciones(e.target.value);
+});
+actualizarGraficoColecciones('todas');
+{{/if}}
+</script>
+{{/partial}}
+
+{{>templates/layout.html}}

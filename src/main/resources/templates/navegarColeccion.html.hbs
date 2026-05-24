@@ -1,0 +1,227 @@
+{{#partial "contenido"}}
+<!-- Header Section - consistente con otras páginas -->
+<div class="hechos-header">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <div class="header-content text-center">
+          <h1 class="h4 fw-bold text-white mb-2">
+            <i class="bi bi-folder-open me-2"></i>{{coleccion.titulo}}
+          </h1>
+          <p class="text-white-75 mb-3" style="font-size: 0.95rem;">
+            {{coleccion.descripcion}}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4">
+  <div class="row">
+    <!-- Columna izquierda: búsqueda y cards -->
+    <div class="col-md-8 col-lg-9">
+
+      <!-- Barra de búsqueda fulltext -->
+      <form method="GET" action="/colecciones/{{coleccion.id}}/hechos" class="mb-4">
+        <div class="search-box shadow-sm">
+          <i class="bi bi-search search-icon"></i>
+          <input
+            type="text"
+            class="form-control"
+            name="filtro_fulltext"
+            placeholder="Buscar hechos por palabras clave..."
+            value="{{filtro_fulltext}}"
+          >
+          <button class="btn btn-gradient search-btn" type="submit">
+            Buscar
+          </button>
+        </div>
+      </form>
+
+      <div id="mensaje-container"></div>
+
+      <!-- Cards de hechos -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {{#each hechos}}
+          <div class="col">
+            <div class="hecho-card h-100">
+              <div class="hecho-map-container">
+                <iframe
+                  src="https://www.openstreetmap.org/export/embed.html?bbox={{this.longitud}},{{this.latitud}},{{this.longitud}},{{this.latitud}}&layer=mapnik&marker={{this.latitud}},{{this.longitud}}"
+                  style="border:0; width:100%; height:100%;"
+                  loading="lazy"
+                  title="Mapa de {{this.titulo}}"
+                  referrerpolicy="no-referrer">
+                </iframe>
+              </div>
+
+              <div class="hecho-card-body">
+                <h5 class="hecho-title">{{this.titulo}}</h5>
+
+                <div class="hecho-info-grid">
+                  <div class="info-item">
+                    <i class="bi bi-tag-fill text-primary"></i>
+                    <div>
+                      <span class="info-label">Categoría</span>
+                      <span class="info-value">{{this.categoria}}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <i class="bi bi-geo-fill text-success"></i>
+                    <div>
+                      <span class="info-label">Provincia</span>
+                      <span class="info-value">{{this.provincia}}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <i class="bi bi-pin-map-fill text-info"></i>
+                    <div>
+                      <span class="info-label">Tipo de lugar</span>
+                      <span class="info-value">{{this.tipoLugar}}</span>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <i class="bi bi-calendar-event text-warning"></i>
+                    <div>
+                      <span class="info-label">Fecha del hecho</span>
+                      <span class="info-value">{{this.fecha}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hecho-card-footer">
+                <a href="/hechos/{{this.id}}" class="btn btn-gradient btn-sm w-100">
+                  <i class="bi bi-eye me-1"></i>Ver detalle
+                </a>
+              </div>
+            </div>
+          </div>
+        {{else}}
+          <div class="col-12">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <i class="bi bi-inbox"></i>
+              </div>
+              <h4 class="empty-state-title">No se encontraron hechos</h4>
+              <p class="empty-state-text">
+                No hay hechos que coincidan con los filtros aplicados.
+              </p>
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+
+    <!-- Columna derecha: formulario de filtros -->
+    <div class="col-md-4 col-lg-3">
+      <div class="position-sticky" style="top: 90px;">
+        <div class="filter-card">
+          <h5 class="filter-title">
+            <i class="bi bi-funnel-fill me-2"></i>Filtros
+          </h5>
+
+          <form method="GET" action="/colecciones/{{coleccion.id}}/hechos">
+
+              {{#if coleccion.algoritmo}}
+
+              <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" value="on" id="checkDefault" name="es_consensuado">
+                  <label class="form-check-label" for="checkDefault">
+                      Navegar Consensuado
+                  </label>
+              </div>
+
+              {{/if}}
+
+            <!-- Filtro TITULO -->
+            <div class="filter-group">
+              <label class="filter-label" for="filtro_titulo">
+                <i class="bi bi-type me-1"></i>Título
+              </label>
+              <input
+                name="filtro_titulo"
+                type="text"
+                class="form-control"
+                placeholder="Buscar por título"
+              >
+            </div>
+
+            <!-- Filtro LUGAR -->
+            <div class="filter-group">
+              <label class="filter-label" for="filtro_lugar">
+                <i class="bi bi-geo-alt me-1"></i>Dirección
+              </label>
+              <input
+                name="filtro_lugar"
+                type="text"
+                class="form-control"
+                placeholder="Dirección, localidad, provincia"
+              >
+            </div>
+
+            <!-- Filtro FECHA OCURRENCIA -->
+            <div class="filter-group">
+              <label class="filter-label">
+                <i class="bi bi-calendar-range me-1"></i>Fecha de ocurrencia
+              </label>
+              <div class="date-range">
+                <input
+                  type="datetime-local"
+                  class="form-control mb-2"
+                  name="filtro_ocurrencia_desde"
+                  placeholder="Desde"
+                >
+                <input
+                  type="datetime-local"
+                  class="form-control"
+                  name="filtro_ocurrencia_hasta"
+                  placeholder="Hasta"
+                >
+              </div>
+            </div>
+
+            <!-- Filtro FECHA CARGA -->
+            <div class="filter-group">
+              <label class="filter-label">
+                <i class="bi bi-clock-history me-1"></i>Fecha de carga
+              </label>
+              <div class="date-range">
+                <input
+                  type="datetime-local"
+                  class="form-control mb-2"
+                  name="filtro_carga_desde"
+                  placeholder="Desde"
+                >
+                <input
+                  type="datetime-local"
+                  class="form-control"
+                  name="filtro_carga_hasta"
+                  placeholder="Hasta"
+                >
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-gradient w-100 mb-2">
+                <i class="bi bi-search me-1"></i>Aplicar filtros
+              </button>
+              <a href="/colecciones/{{coleccion.id}}/hechos" class="btn btn-outline-gradient w-100 btn-sm">
+                <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{{/partial}}
+
+{{> templates/layout.html}}

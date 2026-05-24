@@ -1,0 +1,554 @@
+{{#partial "contenido"}}
+    <!-- Header Section - consistente con otras páginas -->
+    <div class="hechos-header" style="padding-top: 5rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-1">
+                            <i class="bi bi-envelope-exclamation me-2"></i>Solicitudes de Eliminación
+                        </h1>
+                        <p class="text-white-75 mb-2" style="font-size: 0.9rem;">
+                            Gestiona las solicitudes de eliminación de hechos
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container pb-4">
+        {{#if solicitudes.size}}
+        <!-- Filtro de Estado -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="filter-card">
+                    <div class="filter-header">
+                        <i class="bi bi-funnel-fill me-2"></i>
+                        <span class="fw-bold">Filtrar por Estado</span>
+                    </div>
+                    <div class="filter-body">
+                        <select id="estadoFilter" class="form-select form-select-modern">
+                            <option value="TODAS">📋 Todas las solicitudes</option>
+                            <option value="PENDIENTE">⏳ Pendientes</option>
+                            <option value="APROBADA">✅ Aceptadas</option>
+                            <option value="RECHAZADA">❌ Rechazadas</option>
+                            <option value="SPAM">🚫 Spam</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="solicitudesContainer">
+            {{#each solicitudes}}
+            <div class="col-md-6 col-lg-4 solicitud-item" id="solicitud-{{id}}" data-estado="{{#if esSpam}}SPAM{{else}}{{estado}}{{/if}}">
+                <div class="solicitud-card {{#if esSpam}}solicitud-spam{{/if}}">
+                    <div class="solicitud-card-header">
+                        <div class="solicitud-icon {{#if esSpam}}spam-icon{{/if}}">
+                            <i class="bi bi-{{#if esSpam}}shield-x{{else}}envelope-exclamation{{/if}}-fill"></i>
+                        </div>
+                        <div class="solicitud-status-badge">
+                            {{#if esSpam}}
+                            <span class="badge badge-SPAM">
+                                <i class="bi bi-shield-x me-1"></i>SPAM
+                            </span>
+                            {{else}}
+                            <span class="badge badge-{{estado}}">
+                                {{#if pendiente}}
+                                    <i class="bi bi-clock me-1"></i>PENDIENTE
+                                {{/if}}
+                                {{#if aceptada}}
+                                    <i class="bi bi-check-circle me-1"></i>ACEPTADA
+                                {{/if}}
+                                {{#if rechazada}}
+                                    <i class="bi bi-x-circle me-1"></i>RECHAZADA
+                                {{/if}}
+                            </span>
+                            {{/if}}
+                        </div>
+                    </div>
+
+                    <div class="solicitud-card-body">
+                        <h6 class="solicitud-number">
+                            <i class="bi bi-hash"></i>Solicitud {{id}}
+                        </h6>
+
+                        <div class="solicitud-info mb-3">
+                            <div class="info-item">
+                                <i class="bi bi-journal-text text-primary"></i>
+                                <span class="info-label">Hecho #{{hecho.id}}</span>
+                            </div>
+                        </div>
+
+                        <div class="solicitud-motivo">
+                            <label class="motivo-label">
+                                <i class="bi bi-chat-text me-1"></i>Motivo:
+                            </label>
+                            <p class="motivo-text">{{motivo}}</p>
+                        </div>
+
+                        {{#if esSpam}}
+                        <div class="spam-notice">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span>Esta solicitud fue detectada automáticamente como spam</span>
+                        </div>
+                        {{/if}}
+                    </div>
+
+                    <div class="solicitud-card-footer">
+                        {{#if pendiente}}
+                        {{#unless esSpam}}
+                        <div class="action-buttons">
+                            <form hx-patch="/solicitudes/{{id}}" hx-target="#solicitud-{{id}}" hx-swap="outerHTML" class="flex-fill">
+                                <input type="hidden" name="estado" value="ACEPTADA">
+                                <button class="btn btn-accept w-100" type="submit">
+                                    <i class="bi bi-check-circle me-1"></i>Aceptar
+                                </button>
+                            </form>
+                            <form hx-patch="/solicitudes/{{id}}" hx-target="#solicitud-{{id}}" hx-swap="outerHTML" class="flex-fill">
+                                <input type="hidden" name="estado" value="RECHAZADA">
+                                <button class="btn btn-reject w-100" type="submit">
+                                    <i class="bi bi-x-circle me-1"></i>Rechazar
+                                </button>
+                            </form>
+                        </div>
+                        {{/unless}}
+                        {{/if}}
+                        <a href="/hechos/{{hecho.id}}" class="btn btn-view w-100 {{#if pendiente}}{{#unless esSpam}}mt-2{{/unless}}{{/if}} {{#if esSpam}}btn-view-spam{{/if}}">
+                            <i class="bi bi-eye-fill me-1"></i>Ver Hecho
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+        {{else}}
+        <!-- Estado vacío -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+            <h4 class="empty-state-title">No hay solicitudes</h4>
+            <p class="empty-state-text">
+                No se han registrado solicitudes de eliminación aún.
+                Las solicitudes aparecerán aquí cuando los usuarios las envíen.
+            </p>
+            <a href="/hechos" class="btn btn-primary">
+                <i class="bi bi-journal-text me-2"></i>Ver Hechos
+            </a>
+        </div>
+        {{/if}}
+    </div>
+
+    <style>
+        /* Cards de solicitudes */
+        .solicitud-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .solicitud-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .solicitud-card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .solicitud-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .solicitud-status-badge .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .badge-PENDIENTE {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .badge-APROBADA {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .badge-RECHAZADA {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+        }
+
+        .solicitud-card-body {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .solicitud-number {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #6c757d;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .solicitud-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .info-item i {
+            font-size: 1.2rem;
+        }
+
+        .solicitud-motivo {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .motivo-label {
+            font-weight: 700;
+            color: #495057;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .motivo-text {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .solicitud-card-footer {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-buttons-ACEPTADA,
+        .action-buttons-RECHAZADA {
+            display: none;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-accept:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+            color: white;
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(238, 9, 121, 0.4);
+            color: white;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            color: #cbd5e0;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state-title {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-text {
+            color: #6c757d;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Estilos para el filtro */
+        .filter-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .filter-card:hover {
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+        }
+
+        .filter-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .filter-body {
+            padding: 1.5rem;
+        }
+
+        .form-select-modern {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .form-select-modern:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+            background-color: white;
+        }
+
+        .form-select-modern:hover {
+            border-color: #667eea;
+            background-color: white;
+        }
+
+        /* Animación para ocultar/mostrar */
+        .solicitud-item {
+            transition: all 0.3s ease;
+        }
+
+        .solicitud-item.hidden {
+            display: none;
+        }
+
+        /* Estilos para solicitudes SPAM */
+        .solicitud-spam {
+            opacity: 0.7;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            filter: grayscale(0.5);
+        }
+
+        .solicitud-spam:hover {
+            transform: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: not-allowed;
+        }
+
+        .solicitud-spam .solicitud-card-header {
+            background: linear-gradient(135deg, #e0e0e0 0%, #d0d0d0 100%);
+            border-bottom: 3px solid #9e9e9e;
+        }
+
+        .solicitud-spam .spam-icon {
+            background: linear-gradient(135deg, #757575 0%, #616161 100%);
+        }
+
+        .badge-SPAM {
+            background: linear-gradient(135deg, #757575 0%, #616161 100%);
+            color: white;
+        }
+
+        .solicitud-spam .solicitud-motivo {
+            background: #e8e8e8;
+            border-left: 3px solid #9e9e9e;
+        }
+
+        .solicitud-spam .info-item {
+            background: #e8e8e8;
+        }
+
+        .spam-notice {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #856404;
+            font-weight: 600;
+        }
+
+        .spam-notice i {
+            color: #ff9800;
+        }
+
+        .btn-view-spam {
+            background: linear-gradient(135deg, #9e9e9e 0%, #757575 100%);
+            cursor: pointer;
+        }
+
+        .btn-view-spam:hover {
+            background: linear-gradient(135deg, #757575 0%, #616161 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(117, 117, 117, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            .solicitud-card-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .action-buttons-PENDIENTE {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    <script>
+        // Script para filtrar solicitudes por estado
+        document.addEventListener('DOMContentLoaded', function() {
+            const estadoFilter = document.getElementById('estadoFilter');
+            const solicitudes = document.querySelectorAll('.solicitud-item');
+
+            if (estadoFilter) {
+                estadoFilter.addEventListener('change', function() {
+                    const selectedEstado = this.value;
+                    let visibleCount = 0;
+
+                    solicitudes.forEach(function(solicitud) {
+                        const solicitudEstado = solicitud.getAttribute('data-estado');
+
+                        if (selectedEstado === 'TODAS' || solicitudEstado === selectedEstado) {
+                            solicitud.classList.remove('hidden');
+                            visibleCount++;
+                        } else {
+                            solicitud.classList.add('hidden');
+                        }
+                    });
+
+                    // Mostrar mensaje si no hay resultados
+                    const container = document.getElementById('solicitudesContainer');
+                    let noResultsMsg = document.getElementById('noResultsMessage');
+
+                    if (visibleCount === 0) {
+                        if (!noResultsMsg) {
+                            noResultsMsg = document.createElement('div');
+                            noResultsMsg.id = 'noResultsMessage';
+                            noResultsMsg.className = 'col-12';
+                            noResultsMsg.innerHTML = `
+                                <div class="empty-state" style="margin-top: 2rem;">
+                                    <div class="empty-state-icon">
+                                        <i class="bi bi-inbox"></i>
+                                    </div>
+                                    <h4 class="empty-state-title">No hay solicitudes con este estado</h4>
+                                    <p class="empty-state-text">
+                                        No se encontraron solicitudes que coincidan con el filtro seleccionado.
+                                    </p>
+                                </div>
+                            `;
+                            container.appendChild(noResultsMsg);
+                        }
+                    } else {
+                        if (noResultsMsg) {
+                            noResultsMsg.remove();
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+{{/partial}}
+{{>templates/layout.html}}

@@ -1,0 +1,64 @@
+<div class="col-md-6 col-lg-4" id="solicitud-{{solicitud.id}}">
+    <div class="solicitud-card">
+        <div class="solicitud-card-header">
+            <div class="solicitud-icon">
+                <i class="bi bi-envelope-exclamation-fill"></i>
+            </div>
+            <div class="solicitud-status-badge">
+                <span class="badge badge-{{solicitud.estado}}">
+                    {{#if solicitud.pendiente}}
+                        <i class="bi bi-clock me-1"></i>PENDIENTE
+                    {{/if}}
+                    {{#if solicitud.aceptada}}
+                        <i class="bi bi-check-circle me-1"></i>ACEPTADA
+                    {{/if}}
+                    {{#if solicitud.rechazada}}
+                        <i class="bi bi-x-circle me-1"></i>RECHAZADA
+                    {{/if}}
+                </span>
+            </div>
+        </div>
+
+        <div class="solicitud-card-body">
+            <h6 class="solicitud-number">
+                <i class="bi bi-hash"></i>Solicitud {{solicitud.id}}
+            </h6>
+
+            <div class="solicitud-info mb-3">
+                <div class="info-item">
+                    <i class="bi bi-journal-text text-primary"></i>
+                    <span class="info-label">Hecho #{{solicitud.hecho.id}}</span>
+                </div>
+            </div>
+
+            <div class="solicitud-motivo">
+                <label class="motivo-label">
+                    <i class="bi bi-chat-text me-1"></i>Motivo:
+                </label>
+                <p class="motivo-text">{{solicitud.motivo}}</p>
+            </div>
+        </div>
+
+        <div class="solicitud-card-footer">
+            {{#if solicitud.pendiente}}
+            <div class="action-buttons">
+                <form hx-patch="/solicitudes/{{solicitud.id}}" hx-target="#solicitud-{{solicitud.id}}" hx-swap="outerHTML" class="flex-fill">
+                    <input type="hidden" name="estado" value="ACEPTADA">
+                    <button class="btn btn-accept w-100" type="submit">
+                        <i class="bi bi-check-circle me-1"></i>Aceptar
+                    </button>
+                </form>
+                <form hx-patch="/solicitudes/{{solicitud.id}}" hx-target="#solicitud-{{solicitud.id}}" hx-swap="outerHTML" class="flex-fill">
+                    <input type="hidden" name="estado" value="RECHAZADA">
+                    <button class="btn btn-reject w-100" type="submit">
+                        <i class="bi bi-x-circle me-1"></i>Rechazar
+                    </button>
+                </form>
+            </div>
+            {{/if}}
+            <a href="/hechos/{{solicitud.hecho.id}}" class="btn btn-view w-100 {{#if solicitud.pendiente}}mt-2{{/if}}">
+                <i class="bi bi-eye-fill me-1"></i>Ver Hecho
+            </a>
+        </div>
+    </div>
+</div>

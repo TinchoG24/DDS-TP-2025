@@ -1,0 +1,62 @@
+<div class="solicitud-card">
+    <div class="solicitud-card-header">
+        <div class="solicitud-icon">
+            <i class="bi bi-envelope-exclamation-fill"></i>
+        </div>
+        <div class="solicitud-status-badge">
+            <span class="badge badge-{{estado}}">
+                {{#if (eq estado "PENDIENTE")}}
+                    <i class="bi bi-clock me-1"></i>
+                {{else if (eq estado "ACEPTADA")}}
+                    <i class="bi bi-check-circle me-1"></i>
+                {{else}}
+                    <i class="bi bi-x-circle me-1"></i>
+                {{/if}}
+                {{estado}}
+            </span>
+        </div>
+    </div>
+
+    <div class="solicitud-card-body">
+        <h6 class="solicitud-number">
+            <i class="bi bi-hash"></i>Solicitud {{id}}
+        </h6>
+
+        <div class="solicitud-info mb-3">
+            <div class="info-item">
+                <i class="bi bi-journal-text text-primary"></i>
+                <span class="info-label">Hecho #{{hecho.id}}</span>
+            </div>
+        </div>
+
+        <div class="solicitud-motivo">
+            <label class="motivo-label">
+                <i class="bi bi-chat-text me-1"></i>Motivo:
+            </label>
+            <p class="motivo-text">{{motivo}}</p>
+        </div>
+    </div>
+
+    <div class="solicitud-card-footer">
+        {{#if (eq estado "PENDIENTE")}}
+        <div class="action-buttons">
+            <form hx-patch="/solicitudes/{{id}}" hx-target="#solicitud-{{id}}" hx-swap="outerHTML" class="flex-fill">
+                <input type="hidden" name="estado" value="ACEPTADA">
+                <button class="btn btn-accept w-100" type="submit">
+                    <i class="bi bi-check-circle me-1"></i>Aceptar
+                </button>
+            </form>
+            <form hx-patch="/solicitudes/{{id}}" hx-target="#solicitud-{{id}}" hx-swap="outerHTML" class="flex-fill">
+                <input type="hidden" name="estado" value="RECHAZADA">
+                <button class="btn btn-reject w-100" type="submit">
+                    <i class="bi bi-x-circle me-1"></i>Rechazar
+                </button>
+            </form>
+        </div>
+        {{/if}}
+        <a href="/hechos/{{hecho.id}}" class="btn btn-view w-100 {{#if (eq estado "PENDIENTE")}}mt-2{{/if}}">
+            <i class="bi bi-eye-fill me-1"></i>Ver Hecho
+        </a>
+    </div>
+</div>
+

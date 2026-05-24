@@ -1,0 +1,207 @@
+{{#partial "contenido"}}
+    <!-- Header Section - consistente con otras páginas -->
+    <div class="hechos-header" style="padding-top: 5rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-1">
+                            <i class="bi bi-pencil-square me-2"></i>Editar Fuente
+                        </h1>
+                        <p class="text-white-75 mb-2" style="font-size: 0.9rem;">
+                            Modifique la configuración de una fuente existente
+                        </p>
+                        <div class="header-actions">
+                            <a href="/fuentes" class="btn btn-light btn-sm shadow-sm">
+                                <i class="bi bi-arrow-left me-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container pb-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <form method="POST" action="/fuentes/{{fuente.id}}/guardar" enctype="multipart/form-data" class="needs-validation" novalidate>
+
+                            <!-- Información Básica -->
+                            <div class="form-section mb-4">
+                                <h6 class="section-title">
+                                    <i class="bi bi-info-circle-fill me-2"></i>Información Básica
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="titulo_fuente" class="form-label">
+                                            <i class="bi bi-pencil me-1"></i>Título de la Fuente
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-modern" id="titulo_fuente"
+                                               name="titulo_fuente"
+                                               value="{{fuente.titulo}}"
+                                               placeholder="Ingrese un título descriptivo para la fuente" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese un título.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 mb-3">
+                                        <label for="tipoFuente" class="form-label">
+                                            <i class="bi bi-collection me-1"></i>Tipo de Fuente
+                                        </label>
+                                        <input type="text" readonly class="form-control form-control-modern bg-light"
+                                               id="tipoFuente" name="tipoFuente" value="{{tipo}}">
+                                        <small class="form-text text-muted">
+                                            <i class="bi bi-lock me-1"></i>El tipo de fuente no puede modificarse una vez creada.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Configuración Fuente Estática -->
+                            {{#eq tipo "FuenteEstatica"}}
+                                <div class="form-section mb-4" id="staticaSection">
+                                    <h6 class="section-title">
+                                        <i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>Configuración - Fuente Estática
+                                    </h6>
+
+                                    <div class="row">
+                                        <div class="col-12 mb-3">
+                                            <label for="tipoFuenteEstatica" class="form-label">
+                                                <i class="bi bi-tags me-1"></i>Categoría de la Fuente
+                                            </label>
+                                            <input type="text" class="form-control form-control-modern"
+                                                   id="tipoFuenteEstatica" name="tipoEstatica"
+                                                   value="{{fuente.categoria}}" readonly>
+                                        </div>
+
+                                        <div class="col-12 mb-3" id="fileContainer">
+                                            <label for="rutaArchivo" class="form-label">
+                                                <i class="bi bi-file-earmark-arrow-up me-1"></i>Archivo CSV Actual
+                                            </label>
+                                            <input type="text" readonly class="form-control form-control-modern bg-light"
+                                                   id="rutaArchivo" name="rutaArchivo" value="{{fuente.rutaArchivo}}">
+                                            <small class="form-text text-muted">
+                                                <i class="bi bi-info-circle me-1"></i>Puede reemplazar el archivo si desea actualizar los datos.
+                                            </small>
+                                            <input class="form-control form-control-modern mt-2" type="file" id="formFile"
+                                                   name="file" accept=".csv">
+                                        </div>
+                                    </div>
+                                </div>
+                            {{/eq}}
+
+                            <!-- Configuración Fuente Proxy -->
+                            {{#eq tipo "FuenteMetamapaProxy"}}
+                                <div class="form-section mb-4" id="proxySection">
+                                    <h6 class="section-title">
+                                        <i class="bi bi-link-45deg me-2"></i>Configuración - Fuente Proxy
+                                    </h6>
+
+                                    <div class="row">
+                                        <div class="col-12 mb-3">
+                                            <label for="baseUrl" class="form-label">
+                                                <i class="bi bi-globe me-1"></i>Base URL del MetaMapa Externo
+                                            </label>
+                                            <input type="text" class="form-control form-control-modern"
+                                                   id="baseUrl" name="baseUrl"
+                                                   value="{{fuente.baseUrl}}">
+                                        </div>
+                                    </div>
+                                </div>
+                            {{/eq}}
+
+                            <!-- Configuración Fuente Dinámica -->
+                            {{#eq tipo "FuenteDinamica"}}
+                                <div class="form-section mb-4" id="dinamicaSection">
+                                    <h6 class="section-title">
+                                        <i class="bi bi-arrow-repeat me-2"></i>Fuente Dinámica
+                                    </h6>
+
+                                    <div class="alert alert-info d-flex align-items-center" role="alert">
+                                        <i class="bi bi-info-circle-fill me-3" style="font-size: 1.5rem;"></i>
+                                        <div>
+                                            <strong>Gestión manual</strong><br>
+                                            Esta fuente permite la carga y edición manual de hechos por parte de los usuarios.
+                                        </div>
+                                    </div>
+                                </div>
+                            {{/eq}}
+
+                            <!-- Botones -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="/fuentes" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                                </a>
+                                <button class="btn btn-guardar" type="submit">
+                                    <i class="bi bi-save-fill me-1"></i>Guardar Cambios
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Estilos personalizados */
+        .form-control-modern {
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 0.6rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-modern:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-section {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .btn-guardar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-guardar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-secondary {
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+        }
+    </style>
+
+{{/partial}}
+
+{{> templates/layout.html}}

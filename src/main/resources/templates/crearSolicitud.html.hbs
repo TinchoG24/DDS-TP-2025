@@ -1,0 +1,66 @@
+{{#partial "contenido"}}
+<div class="modal fade" id="modalSolicitud" tabindex="-1" aria-labelledby="modalSolicitudLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form id="formSolicitud" method="POST" action="/solicitudes/guardar">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title" id="modalSolicitudLabel">Nueva Solicitud</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="solicitudId">
+
+                    <div class="mb-3 hecho-container">
+                        {{#if hecho}}
+                            <input type="hidden" name="hecho" value="{{hecho.id}}">
+                            <div class="p-3 bg-light border rounded d-flex justify-content-between align-items-center hecho-seleccionado">
+                                <div>
+                                    <p class="mb-1"><strong>{{hecho.titulo}}</strong></p>
+                                    <small class="text-muted">{{hecho.provincia}} - {{hecho.tipoLugar}}</small>
+                                </div>
+                                <div class="d-flex flex-column align-items-end">
+                                    <a href="/colecciones/navegar" class="btn btn-sm btn-outline-primary mb-1">Ver Hechos</a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="
+                                    this.closest('.hecho-seleccionado').remove();
+                                    document.querySelector('.hecho-container').innerHTML = '<a href=\'/colecciones/navegar\' class=\'btn btn-primary\'>Seleccionar Hecho</a>';
+                                    document.getElementById('guardarSolicitudBtn').disabled = true;
+                                ">
+                                        Quitar selección
+                                    </button>
+                                </div>
+                            </div>
+                        {{else}}
+                            <a href="/colecciones/navegar" class="btn btn-primary">Seleccionar Hecho</a>
+                        {{/if}}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="motivo" class="form-label">Motivo</label>
+                        <textarea class="form-control" id="motivo" name="motivo" rows="3" required
+                                  oninput="
+                                const hechoSeleccionado = document.querySelector('input[name=hecho]');
+                                const motivo = this.value.trim();
+                                document.getElementById('guardarSolicitudBtn').disabled = !hechoSeleccionado || motivo === '';
+                              "></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" id="guardarSolicitudBtn" class="btn btn-primary" disabled>Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{/partial}}
+{{> templates/layout.html.hbs}}
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const modal = new bootstrap.Modal(document.getElementById('modalSolicitud'));
+        modal.show();
+    });
+</script>

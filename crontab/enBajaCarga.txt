@@ -1,0 +1,2 @@
+0 4 * * * /usr/bin/java -jar ./target/ejercicio-1.0-SNAPSHOT-jar-with-dependencies.jar consensuar_colecciones ; /usr/bin/java -jar ./target/ejercicio-1.0-SNAPSHOT-jar-with-dependencies.jar generarEstadisticas
+

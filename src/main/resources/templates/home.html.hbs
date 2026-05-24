@@ -1,0 +1,117 @@
+{{!-- {{#partial "contenido-header"}} --}}
+{{!--     <a class="btn btn-outline-light me-2" href="/login">Iniciar sesión</a> --}}
+{{!--     <a class="btn btn-outline-light me-2" href="/register">Registrar</a> --}}
+{{!--     <a class="btn btn-danger" href="/salir">Cerrar Sesion</a> --}}
+{{!-- {{/partial}} --}}
+
+{{#partial "contenido"}}
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container-fluid">
+            <div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+                <div class="col-lg-8 text-center">
+                    <div class="hero-content">
+                        <h1 class="display-4 fw-bold text-white mb-4 animate-fade-in">
+                            MetaMapa
+                        </h1>
+                        <p class="lead text-white-75 mb-4 animate-fade-in-delay">
+                            Sistema de gestión de mapeos colaborativos.
+                            Unite a los <span class="fw-bold text-accent">{{personas}}</span> usuarios que ya confían en nosotros.
+                        </p>
+                        <div class="hero-buttons animate-fade-in-delay-2">
+                            {{#if user_id}}
+                                <!-- Saludo personalizado cuando hay sesión -->
+                                <div class="welcome-message text-center">
+                                    <h3 class="text-white mb-3">
+                                        <i class="bi bi-person-circle me-2"></i>¡Hola, {{usuario_nombre}}!
+                                    </h3>
+                                    <p class="text-white-75 mb-3">Bienvenido de vuelta. ¿Qué te gustaría hacer hoy?</p>
+                                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                        <a href="/hechos" class="btn btn-light btn-lg shadow-sm">
+                                            <i class="bi bi-journal-text me-2"></i>Ver Hechos
+                                        </a>
+                                        <a href="/hechos/nuevo" class="btn btn-outline-light btn-lg">
+                                            <i class="bi bi-plus-circle me-2"></i>Crear Hecho
+                                        </a>
+                                    </div>
+                                </div>
+                            {{else}}
+                                <!-- Botones de login/registro cuando no hay sesión -->
+                                <a href="/login" class="btn btn-light btn-lg me-3 shadow-sm">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                                </a>
+                                <a href="/register" class="btn btn-outline-light btn-lg">
+                                    <i class="bi bi-person-plus me-2"></i>Registrarse
+                                </a>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features-section py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="display-5 fw-bold mb-3">¿Qué puedes hacer?</h2>
+                    <p class="lead text-muted">Explora las funcionalidades principales de MetaMapa</p>
+                </div>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <!-- Hechos Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                        <h4>Gestión de Hechos</h4>
+                        <p class="text-muted mb-4">Crea, visualiza y administra hechos de manera organizada</p>
+                        <div class="mt-auto">
+                            <a href="/hechos?visualizar=mapa" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Visualizar Hechos
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colecciones Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-collection"></i>
+                        </div>
+                        <h4>Colecciones</h4>
+                        <p class="text-muted mb-4">Navega y explora colecciones de información organizada</p>
+                        <div class="mt-auto">
+                            <a href="/colecciones" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Navegar Colecciones
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crear Hecho Card -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-plus-circle"></i>
+                        </div>
+                        <h4>Crear Contenido</h4>
+                        <p class="text-muted mb-4">Agrega nuevos hechos e información a la plataforma</p>
+                        <div class="mt-auto">
+                            <a href="/hechos/nuevo" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Crear Hecho
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{{/partial}}
+
+{{>templates/layout.html}}

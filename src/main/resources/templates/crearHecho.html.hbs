@@ -1,0 +1,376 @@
+{{#partial "contenido"}}
+    <!-- Header Section - consistente con otras páginas -->
+    <div class="hechos-header" style="padding-top: 5rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-1">
+                            <i class="bi bi-plus-circle me-2"></i>Crear Nuevo Hecho
+                        </h1>
+                        <p class="text-white-75 mb-2" style="font-size: 0.9rem;">
+                            Completa el formulario para reportar un nuevo hecho
+                        </p>
+                        <div class="header-actions">
+                            <a href="/hechos" class="btn btn-light btn-sm shadow-sm">
+                                <i class="bi bi-arrow-left me-2"></i>Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container pb-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <form method="POST" action="/hechos" enctype="multipart/form-data" class="needs-validation" novalidate>
+
+                            <!-- Información Básica -->
+                            <div class="form-section mb-4">
+                                <h6 class="section-title">
+                                    <i class="bi bi-info-circle-fill me-2"></i>Información Básica
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="titulo" class="form-label">
+                                            <i class="bi bi-pencil me-1"></i>Título
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-modern" id="titulo"
+                                               placeholder="Ingrese un título descriptivo" name="titulo" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese un título.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="categoria" class="form-label">
+                                            <i class="bi bi-tag me-1"></i>Categoría
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input name="categoria" type="text" class="form-control form-control-modern"
+                                               id="categoria" placeholder="Ej: Accidente, Robo, etc." required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese una categoría.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fechaDeOcurrencia" class="form-label">
+                                            <i class="bi bi-calendar-event me-1"></i>Fecha de Ocurrencia
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="datetime-local" class="form-control form-control-modern"
+                                               id="fechaDeOcurrencia" name="fechaDeOcurrencia" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese la fecha.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 mb-3">
+                                        <label for="descripcion" class="form-label">
+                                            <i class="bi bi-file-text me-1"></i>Descripción
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea class="form-control form-control-modern" id="descripcion"
+                                                  placeholder="Describa los detalles del hecho" name="descripcion"
+                                                  rows="4" required></textarea>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese una descripción.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Ubicación -->
+                            <div class="form-section mb-4">
+                                <h6 class="section-title">
+                                    <i class="bi bi-geo-alt-fill me-2"></i>Ubicación
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label for="direccion" class="form-label">
+                                            <i class="bi bi-pin-map me-1"></i>Dirección
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-modern" id="direccion"
+                                               placeholder="Ej: Av. Corrientes 1234" name="direccion" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese una dirección.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="localidad" class="form-label">
+                                            <i class="bi bi-building me-1"></i>Localidad
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-modern" id="localidad"
+                                               placeholder="Ej: Ciudad Autónoma de Buenos Aires" name="localidad" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese una localidad.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="provincia" class="form-label">
+                                            <i class="bi bi-map me-1"></i>Provincia
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input name="provincia" type="text" class="form-control form-control-modern"
+                                               id="provincia" placeholder="Ej: Buenos Aires" required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese una provincia.
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 mb-3">
+                                        <label for="tipoLugar" class="form-label">
+                                            <i class="bi bi-shop me-1"></i>Tipo de Lugar
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <input name="tipoLugar" type="text" class="form-control form-control-modern"
+                                               id="tipoLugar" placeholder="Ej: Calle, Comercio, Residencia, etc." required>
+                                        <div class="invalid-feedback">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Por favor ingrese un tipo de lugar.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Multimedia -->
+                            <div class="form-section mb-4">
+                                <h6 class="section-title">
+                                    <i class="bi bi-camera-fill me-2"></i>Multimedia
+                                </h6>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="imagenes" class="form-label">
+                                            <i class="bi bi-image me-1"></i>Imágenes
+                                        </label>
+                                        <div class="file-upload-wrapper">
+                                            <input type="file" class="form-control form-control-modern"
+                                                   id="imagenes" name="imagenes" multiple accept="image/*">
+                                            <small class="form-text text-muted">
+                                                <i class="bi bi-info-circle me-1"></i>Puede seleccionar múltiples imágenes
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="videos" class="form-label">
+                                            <i class="bi bi-camera-video me-1"></i>Videos
+                                        </label>
+                                        <div class="file-upload-wrapper">
+                                            <input type="file" class="form-control form-control-modern"
+                                                   id="videos" name="videos" multiple accept="video/*">
+                                            <small class="form-text text-muted">
+                                                <i class="bi bi-info-circle me-1"></i>Puede seleccionar múltiples videos
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fuente -->
+                            <div class="form-section mb-4">
+                                <h6 class="section-title">
+                                    <i class="bi bi-database-fill me-2"></i>Fuente de Datos
+                                </h6>
+
+                                <div class="mb-3">
+                                    <label for="id_fuente" class="form-label">
+                                        <i class="bi bi-bookmark me-1"></i>Seleccionar Fuente
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select form-control-modern" id="id_fuente" name="id_fuente" required>
+                                        <option value="">-- Seleccionar fuente de datos --</option>
+                                        {{#each fuentes}}
+                                            <option value="{{id}}">{{titulo}}</option>
+                                        {{/each}}
+                                    </select>
+                                    <div class="invalid-feedback">
+                                        <i class="bi bi-exclamation-circle me-1"></i>Por favor seleccione una fuente.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botones -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="/hechos" class="btn btn-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>Cancelar
+                                </a>
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-send-fill me-1"></i>Crear Hecho
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+
+        /* Secciones del formulario */
+        .form-section {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            color: #495057;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        /* Estilos modernos para inputs */
+        .form-control-modern {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .form-control-modern:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+            background-color: #fff;
+        }
+
+        .form-control-modern::placeholder {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        /* Labels mejorados */
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-label i {
+            color: #667eea;
+        }
+
+        /* Botones */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            border: 2px solid #6c757d;
+            background: transparent;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #6c757d;
+            color: white;
+            border-color: #6c757d;
+        }
+
+        /* File upload styling */
+        .file-upload-wrapper {
+            position: relative;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            cursor: pointer;
+        }
+
+        /* Validation feedback */
+        .invalid-feedback {
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .was-validated .form-control:invalid {
+            border-color: #dc3545;
+        }
+
+        .was-validated .form-control:valid {
+            border-color: #28a745;
+        }
+
+        /* Text helpers */
+        .form-text {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        /* Card styling */
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 1rem;
+            }
+
+            .hechos-header {
+                padding: 0.5rem 0;
+            }
+        }
+    </style>
+
+{{/partial}}
+{{> templates/layout.html}}
+
+<script>
+(() => {
+  'use strict'
+
+  const forms = document.querySelectorAll('.needs-validation')
+
+  Array.from(forms).forEach(form => {
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      form.classList.add('was-validated')
+    }, false)
+  })
+})()
+</script>

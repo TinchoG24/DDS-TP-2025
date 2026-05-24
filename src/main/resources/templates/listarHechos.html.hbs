@@ -1,0 +1,318 @@
+{{#partial "contenido"}}
+    <!-- Header Section -->
+    <div class="hechos-header" style="padding-top: 5rem;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h3 fw-bold text-white mb-2">
+                            <i class="bi bi-list-ul me-2"></i>Mis Hechos
+                        </h1>
+                        <p class="text-white-75 mb-3" style="font-size: 0.95rem;">
+                            Explora y gestiona tus hechos registrados en el sistema
+                        </p>
+                        <div class="header-actions">
+                            <a href="/hechos?visualizar=mapa" class="btn btn-light btn-sm shadow-sm me-2">
+                                <i class="bi bi-map me-2"></i>Ver Mapa
+                            </a>
+                            <a href="/hechos/nuevo" class="btn btn-outline-light btn-sm">
+                                <i class="bi bi-plus-circle me-2"></i>Nuevo Hecho
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="container my-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <form method="GET" action="/usuarios/{{usuario.id}}/hechos">
+                    <div class="search-box">
+                        <i class="bi bi-search search-icon"></i>
+                        <input
+                            type="text"
+                            class="form-control search-input"
+                            name="filtro_fulltext"
+                            placeholder="Buscar hechos por palabras clave..."
+                        >
+                        <button class="btn btn-search" type="submit">
+                            Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hechos Grid -->
+    <div class="container pb-4">
+        <div class="row g-3">
+            {{#each hechos}}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="hecho-card">
+                        <!-- Map Preview -->
+                        <div class="hecho-map">
+                            <iframe
+                                src="https://www.openstreetmap.org/export/embed.html?bbox={{this.longitud}},{{this.latitud}},{{this.longitud}},{{this.latitud}}&layer=mapnik&marker={{this.latitud}},{{this.longitud}}"
+                                style="border:0; width:100%; height:100%;"
+                                loading="lazy"
+                                title="Mapa de {{this.titulo}}"
+                                referrerpolicy="no-referrer">
+                            </iframe>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="hecho-content">
+                            <h5 class="hecho-title">{{this.titulo}}</h5>
+
+                            <div class="hecho-details">
+                                <div class="detail-badge">
+                                    <i class="bi bi-tag-fill"></i>
+                                    <span>{{this.categoria}}</span>
+                                </div>
+                                <div class="detail-badge">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    <span>{{this.provincia}}</span>
+                                </div>
+                            </div>
+
+                            <div class="hecho-meta">
+                                <div class="meta-item">
+                                    <i class="bi bi-building"></i>
+                                    <span>{{this.tipoLugar}}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="bi bi-calendar-event"></i>
+                                    <span>{{this.fecha}}</span>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="hecho-actions">
+                                <a href="/hechos/{{this.id}}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i>Ver detalle
+                                </a>
+                                <a href="/hechos/edicion/{{this.id}}" class="btn btn-secondary btn-sm">
+                                    <i class="bi bi-pencil me-1"></i>Editar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {{else}}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <h4>No se encontraron resultados</h4>
+                        <p class="text-muted">Intenta con otros términos de búsqueda o agrega un nuevo hecho</p>
+                        <a href="/hechos/nuevo" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-circle me-2"></i>Crear Nuevo Hecho
+                        </a>
+                    </div>
+                </div>
+            {{/each}}
+        </div>
+    </div>
+
+    <style>
+        /* Search Box */
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.5rem;
+            color: #6c757d;
+            font-size: 1.1rem;
+            z-index: 1;
+        }
+
+        .search-input {
+            border: none;
+            padding: 0.875rem 1.5rem 0.875rem 3.5rem;
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .search-input:focus {
+            box-shadow: none;
+            outline: none;
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-search:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%);
+            color: white;
+            transform: translateX(-2px);
+        }
+
+        /* Hecho Cards */
+        .hecho-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hecho-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .hecho-map {
+            height: 160px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .hecho-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .hecho-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .hecho-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            color: #667eea;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .detail-badge i {
+            font-size: 0.85rem;
+        }
+
+        .hecho-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .meta-item i {
+            font-size: 0.9rem;
+            width: 16px;
+        }
+
+        .hecho-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .hecho-actions .btn {
+            flex: 1;
+            font-size: 0.85rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .hecho-actions .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+
+        .hecho-actions .btn-primary:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #e9ecef;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h4 {
+            color: #212529;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .empty-state .btn:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%);
+            color: white;
+        }
+    </style>
+
+{{/partial}}
+
+{{> templates/layout.html}}

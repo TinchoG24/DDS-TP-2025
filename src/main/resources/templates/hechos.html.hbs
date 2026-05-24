@@ -1,0 +1,190 @@
+{{#partial "contenido"}}
+    <!-- Hechos Header Section -->
+    <div class="hechos-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-2">
+                            <i class="bi bi-geo-alt-fill me-2"></i>Explorar Hechos
+                        </h1>
+                        <p class="text-white-75 mb-3" style="font-size: 0.95rem;">
+                            Descubre los hechos registrados en el mapa interactivo
+                        </p>
+                        <div class="header-actions">
+                            <a href="/hechos/nuevo" class="btn btn-light btn-sm me-2 shadow-sm">
+                                <i class="bi bi-plus-circle me-2"></i>Agregar Hecho
+                            </a>
+                            <button class="btn btn-outline-light btn-sm" id="centerMapBtn">
+                                <i class="bi bi-crosshair me-2"></i>Centrar Mapa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="map-section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="map-container">
+                        <div class="map-controls">
+                            <div class="controls-left">
+                                <div class="stats-pill">
+                                    <i class="bi bi-pin-map-fill"></i>
+                                    <span>{{hechos.size}} Hechos</span>
+                                </div>
+                            </div>
+                            <div class="controls-right">
+                                <button class="control-btn" id="toggleFullscreen" title="Pantalla completa">
+                                    <i class="bi bi-arrows-fullscreen"></i>
+                                </button>
+                                <button class="control-btn" id="toggleLayersBtn" title="Capas del mapa">
+                                    <i class="bi bi-layers"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="map" class="modern-map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{{/partial}}
+
+{{#partial "contenido-header"}}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+             integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+             crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+             crossorigin=""></script>
+{{/partial}}
+
+{{#partial "scripts-body"}}
+    <script>
+        const hechos = [
+              {{#each hechos}}
+                {
+                  id: {{id}},
+                  titulo: "{{titulo}}",
+                  lat: {{coordenada.latitud}},
+                  lng: {{coordenada.longitud}},
+                  fecha: formatearFecha("{{fecha}}")
+                }{{#unless @last}},{{/unless}}
+              {{/each}}
+            ];
+
+        // Configuración del mapa con estilo moderno
+        var map = L.map('map', {
+            center: [-34.6060, -58.3764],
+            zoom: 13,
+            zoomControl: false, // Removemos los controles por defecto
+            attributionControl: false
+        });
+
+        // Agregar controles personalizados
+        L.control.zoom({
+            position: 'bottomright'
+        }).addTo(map);
+
+        L.control.attribution({
+            position: 'bottomleft',
+            prefix: false
+        }).addTo(map);
+
+        // Capa del mapa principal
+        var mainLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Capa satelital alternativa
+        var satelliteLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+            maxZoom: 17,
+            attribution: '&copy; OpenTopoMap contributors'
+        });
+
+        // Icono personalizado para los marcadores
+        var customIcon = L.divIcon({
+            className: 'custom-marker',
+            html: '<div class="marker-pin"><i class="bi bi-geo-alt-fill"></i></div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 30]
+        });
+
+        // Agregar marcadores con estilo personalizado
+        var markersGroup = L.layerGroup();
+        hechos.forEach(h => {
+            var marker = L.marker([h.lat, h.lng], {icon: customIcon})
+                .bindPopup(`
+                    <div class="custom-popup">
+                        <h6 class="popup-title">${h.titulo}</h6>
+                        <p class="popup-date"><i class="bi bi-calendar3"></i> ${h.fecha}</p>
+                        <a href="/hechos/${h.id}" class="btn btn-sm btn-primary popup-btn">
+                            <i class="bi bi-eye me-1"></i>Ver Detalles
+                        </a>
+                    </div>
+                `, {
+                    closeButton: true,
+                    className: 'custom-popup-wrapper'
+                });
+            markersGroup.addLayer(marker);
+        });
+        markersGroup.addTo(map);
+
+        // Funcionalidad de botones
+        document.getElementById('centerMapBtn').addEventListener('click', function() {
+            map.setView([-34.6060, -58.3764], 13);
+        });
+
+        var isFullscreen = false;
+        document.getElementById('toggleFullscreen').addEventListener('click', function() {
+            var mapContainer = document.querySelector('.map-container');
+            if (!isFullscreen) {
+                mapContainer.classList.add('fullscreen');
+                this.innerHTML = '<i class="bi bi-fullscreen-exit"></i>';
+                isFullscreen = true;
+            } else {
+                mapContainer.classList.remove('fullscreen');
+                this.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>';
+                isFullscreen = false;
+            }
+            setTimeout(() => map.invalidateSize(), 100);
+        });
+
+        var currentLayer = 'main';
+        document.getElementById('toggleLayersBtn').addEventListener('click', function() {
+            if (currentLayer === 'main') {
+                map.removeLayer(mainLayer);
+                map.addLayer(satelliteLayer);
+                currentLayer = 'satellite';
+                this.innerHTML = '<i class="bi bi-map"></i>';
+            } else {
+                map.removeLayer(satelliteLayer);
+                map.addLayer(mainLayer);
+                currentLayer = 'main';
+                this.innerHTML = '<i class="bi bi-layers"></i>';
+            }
+        });
+
+        function formatearFecha(fechaIso) {
+          const meses = [
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+          ];
+
+          const fecha = new Date(fechaIso);
+          const dia = fecha.getDate();
+          const mes = meses[fecha.getMonth()];
+          const anio = fecha.getFullYear();
+
+          return `${dia} de ${mes} de ${anio}`;
+        }
+    </script>
+{{/partial}}
+
+{{>templates/layout.html}}

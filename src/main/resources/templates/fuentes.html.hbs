@@ -1,0 +1,226 @@
+{{#partial "contenido"}}
+    <!-- Header Section -->
+    <div class="hechos-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="header-content text-center">
+                        <h1 class="h4 fw-bold text-white mb-2">
+                            <i class="bi bi-database me-2"></i>Fuentes de Datos
+                        </h1>
+                        <p class="text-white-75 mb-3" style="font-size: 0.95rem;">
+                            Gestiona las fuentes de información del sistema
+                        </p>
+                        {{#if usuario_admin}}
+                        <div class="header-actions">
+                            <a href="/fuentes/nueva" class="btn btn-light btn-sm shadow-sm">
+                                <i class="bi bi-plus-circle me-2"></i>Nueva Fuente
+                            </a>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container pb-4">
+        {{#if fuentes}}
+        <div class="row g-4">
+            {{#each fuentes}}
+            <div class="col-md-6 col-lg-4">
+                <div class="fuente-card">
+                    <div class="fuente-card-header">
+                        <div class="fuente-icon">
+                            <i class="bi bi-server"></i>
+                        </div>
+                        <div class="fuente-badge">
+                            <span class="badge badge-tipo">
+                                <i class="bi bi-link-45deg me-1"></i>{{this.tipo}}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="fuente-card-body">
+                        <h5 class="fuente-title">{{this.titulo}}</h5>
+                    </div>
+
+                    {{#if usuario_admin}}
+                    <div class="fuente-card-footer">
+                        <div class="action-buttons-fuente">
+                            <a href="/fuentes/{{this.id}}/configuracion" class="btn btn-config">
+                                <i class="bi bi-gear-fill me-1"></i>Configurar
+                            </a>
+                        </div>
+                    </div>
+                    {{/if}}
+                </div>
+            </div>
+            {{/each}}
+        </div>
+        {{else}}
+        <!-- Estado vacío -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-inbox"></i>
+            </div>
+            <h4 class="empty-state-title">No hay fuentes</h4>
+            <p class="empty-state-text">
+                No se han configurado fuentes de datos aún.
+                Las fuentes permiten integrar información de diferentes orígenes.
+            </p>
+            {{#if usuario_admin}}
+            <a href="/fuentes/nueva" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Crear Primera Fuente
+            </a>
+            {{/if}}
+        </div>
+        {{/if}}
+    </div>
+
+    <style>
+        /* Cards de fuentes */
+        .fuente-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fuente-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .fuente-card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .fuente-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .fuente-badge .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .badge-tipo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .fuente-card-body {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .fuente-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .fuente-card-footer {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .action-buttons-fuente {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-config {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-config:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            color: #cbd5e0;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state-title {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-text {
+            color: #6c757d;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .fuente-card-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .action-buttons-fuente {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+{{/partial}}
+
+{{> templates/layout.html}}
